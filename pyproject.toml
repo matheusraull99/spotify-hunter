@@ -1,0 +1,120 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spotify-hunter"
+version = "0.1.0"
+description = "RPA that ingests tracks from heterogeneous sources and curates Spotify playlists."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Matheus Raul", email = "matheus.raul@grupogrowth7.com.br" }]
+keywords = ["spotify", "rpa", "playwright", "automation", "playlist"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Sound/Audio",
+  "Topic :: Office/Business",
+]
+dependencies = [
+  "httpx>=0.27",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "typer>=0.12",
+  "rich>=13.7",
+  "structlog>=24.1",
+  "rapidfuzz>=3.9",
+  "playwright>=1.45",
+  "redis>=5.0",
+  "tenacity>=8.4",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2",
+  "pytest-asyncio>=0.23",
+  "pytest-cov>=5.0",
+  "respx>=0.21",
+  "ruff>=0.5",
+  "mypy>=1.10",
+  "types-redis>=4.6",
+  "pre-commit>=3.7",
+]
+
+[project.scripts]
+spotify-hunter = "spotify_hunter.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/matheus-raul/spotify-hunter"
+Issues = "https://github.com/matheus-raul/spotify-hunter/issues"
+Changelog = "https://github.com/matheus-raul/spotify-hunter/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spotify_hunter"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W",      # pycodestyle / pyflakes
+  "I",                # isort
+  "B",                # bugbear
+  "UP",               # pyupgrade
+  "SIM",              # simplify
+  "C4",               # comprehensions
+  "PT",               # pytest style
+  "RET",              # return
+  "TCH",              # type-checking imports
+  "ASYNC",            # async lint
+  "RUF",              # ruff-specific
+]
+ignore = ["E501"]    # line length handled by formatter
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+explicit_package_bases = true
+namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = ["playwright.*", "rapidfuzz.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers --strict-config --cov=spotify_hunter --cov-report=term-missing --cov-report=xml"
+markers = [
+  "integration: requires network or external services",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["spotify_hunter"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+]

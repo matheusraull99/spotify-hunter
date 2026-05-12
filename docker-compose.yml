@@ -1,0 +1,27 @@
+services:
+  hunter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spotify-hunter:local
+    env_file: .env
+    network_mode: host  # required so the OAuth loopback redirect_uri is reachable from the host browser
+    volumes:
+      - ./examples:/data/examples:ro
+      - hunter-state:/home/hunter/.spotify-hunter
+    depends_on:
+      - redis
+    profiles: ["app"]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  hunter-state:
+  redis-data:
