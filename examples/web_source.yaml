@@ -1,0 +1,13 @@
+# WebSource example. Adapt selectors to your target page before running.
+# This config is illustrative — verify selectors with browser devtools first.
+
+name: example-chart
+url: https://example.com/charts/top-50
+row_selector: "ol.chart-list > li.chart-item"
+artist_selector: ".chart-item__artist"
+title_selector: ".chart-item__title"
+wait_selector: "ol.chart-list"
+max_rows: 50
+headless: true
+timeout_ms: 30000
+# user_agent: "Mozilla/5.0 (compatible; spotify-hunter/0.1)"
