@@ -26,7 +26,9 @@ def _spotify(uri: str, name: str = "Song", artists: tuple[str, ...] = ("Artist",
 async def test_dry_run_skips_playlist_writes() -> None:
     track = InputTrack(artist="Caetano Veloso", title="Sozinho", source="static")
     client = AsyncMock()
-    client.search_track = AsyncMock(return_value=[_spotify("spotify:track:1", "Sozinho", ("Caetano Veloso",))])
+    client.search_track = AsyncMock(
+        return_value=[_spotify("spotify:track:1", "Sozinho", ("Caetano Veloso",))]
+    )
 
     orchestrator = Orchestrator(
         client=client,
@@ -50,7 +52,10 @@ async def test_does_not_re_add_existing_tracks() -> None:
     client = AsyncMock()
     client.search_track = AsyncMock(return_value=[spotify])
     client.find_or_create_playlist = AsyncMock(
-        return_value={"id": "PL1", "external_urls": {"spotify": "https://open.spotify.com/playlist/PL1"}}
+        return_value={
+            "id": "PL1",
+            "external_urls": {"spotify": "https://open.spotify.com/playlist/PL1"},
+        }
     )
     client.playlist_track_uris = AsyncMock(return_value={"spotify:track:1"})
     client.add_tracks = AsyncMock()

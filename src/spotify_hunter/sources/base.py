@@ -1,4 +1,4 @@
-"""Source protocol — async iterator of InputTracks."""
+"""Source protocol — produces InputTracks."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from spotify_hunter.models import InputTrack
 
 @runtime_checkable
 class Source(Protocol):
-    """A producer of InputTracks. Implementations may be sync or async, but always async-iterable."""
+    """A producer of InputTracks. Implementations may store `name` as a plain attribute or property."""
 
-    name: str
+    @property
+    def name(self) -> str: ...
 
-    async def load(self) -> list[InputTrack]:
-        ...
+    async def load(self) -> list[InputTrack]: ...

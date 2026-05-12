@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -13,7 +13,7 @@ def _make_tokens(**overrides: object) -> TokenSet:
         "access_token": "access",
         "refresh_token": "refresh",
         "scope": "playlist-modify-private",
-        "expires_at": datetime.now(tz=timezone.utc) + timedelta(seconds=3600),
+        "expires_at": datetime.now(tz=UTC) + timedelta(seconds=3600),
     }
     base.update(overrides)
     return TokenSet.model_validate(base)
@@ -32,9 +32,7 @@ def test_load_returns_none_when_missing(tmp_path: Path) -> None:
 
 
 def test_is_expired_uses_leeway() -> None:
-    almost_expired = _make_tokens(
-        expires_at=datetime.now(tz=timezone.utc) + timedelta(seconds=30)
-    )
+    almost_expired = _make_tokens(expires_at=datetime.now(tz=UTC) + timedelta(seconds=30))
     assert almost_expired.is_expired(leeway_seconds=60)
     assert not almost_expired.is_expired(leeway_seconds=10)
 

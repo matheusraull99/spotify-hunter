@@ -74,11 +74,13 @@ select = [
   "C4",               # comprehensions
   "PT",               # pytest style
   "RET",              # return
-  "TCH",              # type-checking imports
   "ASYNC",            # async lint
   "RUF",              # ruff-specific
 ]
-ignore = ["E501"]    # line length handled by formatter
+ignore = [
+  "E501",     # line length handled by formatter
+  "ASYNC240", # pathlib in async OK for terminal report write
+]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101"]

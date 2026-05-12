@@ -11,5 +11,4 @@ from spotify_hunter.models import RunReport
 class Notifier(Protocol):
     name: str
 
-    async def send(self, report: RunReport) -> None:
-        ...
+    async def send(self, report: RunReport) -> None: ...

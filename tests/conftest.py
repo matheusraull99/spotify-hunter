@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
-
 import pytest
 
 from spotify_hunter.models import InputTrack, SpotifyTrack
@@ -25,7 +23,7 @@ def spotify_track() -> SpotifyTrack:
 
 
 @pytest.fixture(autouse=True)
-def _isolate_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def _isolate_env(monkeypatch: pytest.MonkeyPatch) -> None:
     for var in (
         "SPOTIFY_CLIENT_ID",
         "SPOTIFY_REDIRECT_URI",
@@ -36,4 +34,3 @@ def _isolate_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     ):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("SPOTIFY_CLIENT_ID", "test-client-id")
-    yield

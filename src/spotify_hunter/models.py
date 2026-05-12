@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -73,8 +73,8 @@ class RunReport(BaseModel):
 
     @classmethod
     def now(cls, **kwargs: object) -> RunReport:
-        ts = datetime.now(tz=timezone.utc)
-        return cls(started_at=ts, finished_at=ts, **kwargs)  # type: ignore[arg-type]
+        ts = datetime.now(tz=UTC)
+        return cls(started_at=ts, finished_at=ts, **kwargs)
 
     @property
     def total(self) -> int:

@@ -43,9 +43,9 @@ class _CallbackResult:
 
 
 class _CallbackHandler(BaseHTTPRequestHandler):
-    result: _CallbackResult  # type: ignore[misc]  # injected by factory
+    result: _CallbackResult  # injected by factory
 
-    def do_GET(self) -> None:  # noqa: N802 — http.server contract
+    def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path != urlparse(self.server.expected_path).path:  # type: ignore[attr-defined]
             self.send_response(404)
@@ -70,7 +70,7 @@ def _make_handler(result: _CallbackResult, expected_path: str) -> type[_Callback
     class Handler(_CallbackHandler):
         pass
 
-    Handler.result = result  # type: ignore[misc]
+    Handler.result = result
     Handler.expected_path = expected_path  # type: ignore[attr-defined]
     return Handler
 
@@ -102,7 +102,6 @@ class AuthorizationFlow:
         parsed = urlparse(self._redirect_uri)
         host = parsed.hostname or "127.0.0.1"
         port = parsed.port or 80
-        path = parsed.path or "/"
 
         result = _CallbackResult()
         handler_cls = _make_handler(result, expected_path=self._redirect_uri)

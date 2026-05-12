@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from spotify_hunter.exceptions import NotifierError, SpotifyAPIError
 from spotify_hunter.logging_setup import get_logger
@@ -30,7 +30,7 @@ class Orchestrator:
     max_concurrency: int = 8
 
     async def run(self) -> RunReport:
-        started = datetime.now(tz=timezone.utc)
+        started = datetime.now(tz=UTC)
         tracks = await self.source.load()
         log.info("orchestrator.loaded", source=self.source.name, count=len(tracks))
 
@@ -56,7 +56,7 @@ class Orchestrator:
 
         report = RunReport(
             started_at=started,
-            finished_at=datetime.now(tz=timezone.utc),
+            finished_at=datetime.now(tz=UTC),
             source_label=self.source.name,
             playlist_id=playlist_id,
             playlist_name=self.playlist_name,
@@ -115,5 +115,6 @@ class Orchestrator:
                 await notifier.send(report)
             except NotifierError as exc:
                 log.warning("notifier.failed", notifier=notifier.name, error=str(exc))
-            except Exception as exc:  # noqa: BLE001 — notifiers must never crash a run
+            except Exception as exc:
+                # Notifiers must never crash a run.
                 log.warning("notifier.unexpected", notifier=notifier.name, error=repr(exc))

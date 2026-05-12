@@ -43,7 +43,11 @@ class TelegramNotifier:
 
     @staticmethod
     def _render(report: RunReport) -> str:
-        link = f'<a href="{report.playlist_url}">{report.playlist_name}</a>' if report.playlist_url else report.playlist_name
+        link = (
+            f'<a href="{report.playlist_url}">{report.playlist_name}</a>'
+            if report.playlist_url
+            else report.playlist_name
+        )
         lines = [
             f"<b>Spotify Hunter</b> — {link}",
             f"Source: <code>{report.source_label}</code>",
