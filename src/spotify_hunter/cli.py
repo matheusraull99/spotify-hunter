@@ -16,6 +16,7 @@ from spotify_hunter.auth.token_store import TokenStore
 from spotify_hunter.config import Settings, load_settings
 from spotify_hunter.exceptions import SpotifyHunterError
 from spotify_hunter.logging_setup import configure_logging, get_logger
+from spotify_hunter.notifiers.base import Notifier
 from spotify_hunter.notifiers.console import ConsoleNotifier
 from spotify_hunter.notifiers.telegram import TelegramNotifier
 from spotify_hunter.orchestrator import Orchestrator
@@ -59,7 +60,7 @@ def login() -> None:
 
 
 @app.command()
-def run(  # noqa: PLR0913 — CLI flags map 1:1 to options; splitting hurts ergonomics
+def run(
     source: Annotated[SourceKind, typer.Option(help="Source kind: csv | txt | web")],
     path: Annotated[Path, typer.Option(exists=True, dir_okay=False, readable=True)],
     playlist: Annotated[str, typer.Option(help="Playlist name to create or update")],
@@ -106,7 +107,7 @@ async def _login(settings: Settings) -> None:
         typer.echo(f"Tokens saved to {settings.token_path}")
 
 
-async def _run(  # noqa: PLR0913
+async def _run(
     *,
     settings: Settings,
     source: SourceKind,
@@ -128,9 +129,9 @@ async def _run(  # noqa: PLR0913
         client = SpotifyClient(http_client=http, token_store=store, auth_flow=flow)
         await client.authenticate(interactive=False)
 
-        notifiers = [ConsoleNotifier()]
+        notifiers: list[Notifier] = [ConsoleNotifier()]
         if settings.telegram_enabled:
-            notifiers.append(  # type: ignore[arg-type]
+            notifiers.append(
                 TelegramNotifier(
                     bot_token=settings.telegram_bot_token or "",
                     chat_id=settings.telegram_chat_id or "",

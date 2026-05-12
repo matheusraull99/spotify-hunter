@@ -24,9 +24,7 @@ async def test_csv_loads_minimum_columns(tmp_path: Path) -> None:
 
 async def test_csv_supports_optional_columns(tmp_path: Path) -> None:
     csv_path = tmp_path / "tracks.csv"
-    csv_path.write_text(
-        "Artist,Title,Album,ISRC\nA,B,C,USRC17600001\n", encoding="utf-8"
-    )
+    csv_path.write_text("Artist,Title,Album,ISRC\nA,B,C,USRC17600001\n", encoding="utf-8")
     rows = await CsvSource(path=csv_path).load()
     assert rows[0].album == "C"
     assert rows[0].isrc == "USRC17600001"
@@ -59,7 +57,7 @@ async def test_txt_parses_various_separators(tmp_path: Path) -> None:
                 "# a comment",
                 "",
                 "Caetano Veloso - Sozinho",
-                "Los Hermanos – Anna Júlia",
+                "Los Hermanos – Anna Júlia",  # noqa: RUF001 — en-dash on purpose
                 "Tim Maia — Azul da Cor do Mar",
                 "Djavan | Oceano",
                 "Marisa Monte\tBeija Eu",

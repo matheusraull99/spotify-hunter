@@ -78,7 +78,9 @@ class SpotifyClient:
 
     async def playlist_track_uris(self, playlist_id: str) -> set[str]:
         uris: set[str] = set()
-        next_url: str | None = f"/playlists/{playlist_id}/tracks?fields=items(track(uri)),next&limit=100"
+        next_url: str | None = (
+            f"/playlists/{playlist_id}/tracks?fields=items(track(uri)),next&limit=100"
+        )
         while next_url:
             page = await self._get_json(next_url)
             for item in page.get("items", []):
@@ -218,5 +220,5 @@ def _next_relative(next_url: str | None) -> str | None:
 def _retry_after_seconds(response: httpx.Response, attempt: int) -> float:
     header = response.headers.get("Retry-After")
     if header and header.isdigit():
-        return min(float(header), _MAX_BACKOFF_SECONDS)
-    return min(_MAX_BACKOFF_SECONDS, 2**attempt)
+        return float(min(float(header), _MAX_BACKOFF_SECONDS))
+    return float(min(_MAX_BACKOFF_SECONDS, 2**attempt))

@@ -31,7 +31,7 @@ def _build_web_source(path: Path) -> WebSource:
     raw = path.read_text(encoding="utf-8")
     if path.suffix.lower() in {".yaml", ".yml"}:
         try:
-            import yaml  # type: ignore[import-not-found]
+            import yaml  # type: ignore[import-untyped]
         except ImportError as exc:
             raise SourceError(
                 "PyYAML not installed. Either use a .json config or `pip install pyyaml`."

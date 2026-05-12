@@ -87,5 +87,5 @@ def test_picks_highest_scoring_candidate() -> None:
 
 
 def test_weights_must_sum_to_one() -> None:
-    with pytest.raises(ValueError, match="must sum to 1.0"):
+    with pytest.raises(ValueError, match=r"must sum to 1\.0"):
         TrackMatcher(artist_weight=0.7, title_weight=0.7)

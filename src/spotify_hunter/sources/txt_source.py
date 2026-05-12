@@ -8,7 +8,8 @@ from pathlib import Path
 from spotify_hunter.exceptions import SourceError
 from spotify_hunter.models import InputTrack
 
-_SEPARATORS = (" - ", " – ", " — ", " | ", "\t")
+# en/em dashes intentionally included — common in real-world chart sources.
+_SEPARATORS = (" - ", " – ", " — ", " | ", "\t")  # noqa: RUF001
 
 
 @dataclass(slots=True)
@@ -37,6 +38,4 @@ def _split(line: str, line_no: int, path: Path) -> tuple[str, str]:
             if artist and title:
                 return artist, title
             break
-    raise SourceError(
-        f"{path}:{line_no} — could not parse 'Artist - Title' from: {line!r}"
-    )
+    raise SourceError(f"{path}:{line_no} — could not parse 'Artist - Title' from: {line!r}")

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import AsyncMock
 
@@ -23,7 +23,7 @@ def token_store(tmp_path: Path) -> TokenStore:
             access_token="ACCESS",
             refresh_token="REFRESH",
             scope="playlist-modify-private",
-            expires_at=datetime.now(tz=timezone.utc) + timedelta(hours=1),
+            expires_at=datetime.now(tz=UTC) + timedelta(hours=1),
         )
     )
     return store
@@ -37,7 +37,7 @@ def auth_flow() -> AuthorizationFlow:
             access_token="REFRESHED",
             refresh_token="REFRESH",
             scope="x",
-            expires_at=datetime.now(tz=timezone.utc) + timedelta(hours=1),
+            expires_at=datetime.now(tz=UTC) + timedelta(hours=1),
         )
     )
     return flow
@@ -47,7 +47,9 @@ def auth_flow() -> AuthorizationFlow:
 async def test_search_track_uses_isrc_when_present(
     respx_mock: respx.MockRouter, token_store: TokenStore, auth_flow: AuthorizationFlow
 ) -> None:
-    respx_mock.get("/search", params={"q": "isrc:USRC17600001", "type": "track", "limit": "5"}).mock(
+    respx_mock.get(
+        "/search", params={"q": "isrc:USRC17600001", "type": "track", "limit": "5"}
+    ).mock(
         return_value=httpx.Response(
             200,
             json={

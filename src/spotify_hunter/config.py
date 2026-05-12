@@ -69,4 +69,4 @@ class Settings(BaseSettings):
 
 def load_settings() -> Settings:
     """Factory for `Settings`. Centralised so tests can monkeypatch the entry point."""
-    return Settings()  # type: ignore[call-arg]
+    return Settings()
